@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Master</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 700px;
+            width: 100%;
+            padding: 40px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .quiz-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .info-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .timer {
+            color: #e74c3c;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+
+        .question-container {
+            margin-bottom: 30px;
+            animation: slideIn 0.5s ease-in;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .question {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            padding: 18px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            font-size: 1.1em;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        .option.correct {
+            border-color: #2ecc71;
+            background: #2ecc71;
+            color: white;
+        }
+
+        .option.incorrect {
+            border-color: #e74c3c;
+            background: #e74c3c;
+            color: white;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .start-screen, .result-screen {
+            text-align: center;
+        }
+
+        .category-select {
+            margin: 30px 0;
+        }
+
+        .category-select label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            color: #666;
+        }
+
+        .category-select select {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1em;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .result-screen h2 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 30px;
+        }
+
+        .score-display {
+            font-size: 4em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 30px 0;
+        }
+
+        .result-details {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .question {
+                font-size: 1.1em;
+            }
+
+            .option {
+                padding: 15px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Quiz Master</h1>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="startScreen" class="start-screen">
+            <p style="font-size: 1.2em; color: #666; margin-bottom: 20px;">
+                Test your knowledge with our interactive quiz!
+            </p>
+            <div class="category-select">
+                <label for="category">Choose a Category:</label>
+                <select id="category">
+                    <option value="coding">Coding & Programming</option>
+                    <option value="general">General Knowledge</option>
+                    <option value="science">Science & Technology</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" onclick="startQuiz()">Start Quiz</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quizScreen" class="hidden">
+            <div class="quiz-info">
+                <div class="info-item">
+                    <span class="info-label">Question</span>
+                    <span class="info-value" id="questionNumber">1/10</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Score</span>
+                    <span class="info-value" id="score">0</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Time</span>
+                    <span class="info-value timer" id="timer">30</span>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="question-container">
+                <div class="question" id="question"></div>
+                <div class="options" id="options"></div>
+            </div>
+
+            <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>
+                Next Question
+            </button>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="resultScreen" class="result-screen hidden">
+            <h2>🎉 Quiz Complete!</h2>
+            <div class="score-display" id="finalScore"></div>
+            <div class="result-details">
+                <div class="result-item">
+                    <span>Total Questions:</span>
+                    <strong id="totalQuestions"></strong>
+                </div>
+                <div class="result-item">
+                    <span>Correct Answers:</span>
+                    <strong style="color: #2ecc71;" id="correctAnswers"></strong>
+                </div>
+                <div class="result-item">
+                    <span>Incorrect Answers:</span>
+                    <strong style="color: #e74c3c;" id="incorrectAnswers"></strong>
+                </div>
+                <div class="result-item">
+                    <span>Accuracy:</span>
+                    <strong id="accuracy"></strong>
+                </div>
+                <div class="result-item">
+                    <span>Time Taken:</span>
+                    <strong id="timeTaken"></strong>
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="restartQuiz()">Try Again</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = {
+            coding: [
+                {
+                    question: "What does HTML stand for?",
+                    options: ["Hyper Text Markup Language", "High Tech Modern Language", "Home Tool Markup Language", "Hyperlinks and Text Markup Language"],
+                    correct: 0
+                },
+                {
+                    question: "Which programming language is known as the 'language of the web'?",
+                    options: ["Python", "Java", "JavaScript", "C++"],
+                    correct: 2
+                },
+                {
+                    question: "What does CSS stand for?",
+                    options: ["Computer Style Sheets", "Cascading Style Sheets", "Creative Style Sheets", "Colorful Style Sheets"],
+                    correct: 1
+                },
+                {
+                    question: "Which symbol is used for single-line comments in JavaScript?",
+                    options: ["//", "/* */", "#", "<!--"],
+                    correct: 0
+                },
+                {
+                    question: "What is the correct way to declare a variable in JavaScript?",
+                    options: ["variable x = 5", "var x = 5", "v x = 5", "x := 5"],
+                    correct: 1
+                },
+                {
+                    question: "Which HTML tag is used to create a hyperlink?",
+                    options: ["<link>", "<a>", "<href>", "<hyperlink>"],
+                    correct: 1
+                },
+                {
+                    question: "What does API stand for?",
+                    options: ["Application Programming Interface", "Advanced Programming Interface", "Automated Programming Instruction", "Application Process Integration"],
+                    correct: 0
+                },
+                {
+                    question: "Which of these is NOT a programming paradigm?",
+                    options: ["Object-Oriented", "Functional", "Procedural", "Sequential"],
+                    correct: 3
+                },
+                {
+                    question: "What is the time complexity of binary search?",
+                    options: ["O(n)", "O(log n)", "O(n²)", "O(1)"],
+                    correct: 1
+                },
+                {
+                    question: "Which data structure uses LIFO (Last In First Out)?",
+                    options: ["Queue", "Stack", "Array", "Linked List"],
+                    correct: 1
+                }
+            ],
+            general: [
+                {
+                    question: "What is the capital of France?",
+                    options: ["London", "Berlin", "Paris", "Madrid"],
+                    correct: 2
+                },
+                {
+                    question: "Which planet is known as the Red Planet?",
+                    options: ["Venus", "Mars", "Jupiter", "Saturn"],
+                    correct: 1
+                },
+                {
+                    question: "Who painted the Mona Lisa?",
+                    options: ["Vincent van Gogh", "Pablo Picasso", "Leonardo da Vinci", "Michelangelo"],
+                    correct: 2
+                },
+                {
+                    question: "What is the largest ocean on Earth?",
+                    options: ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean", "Pacific Ocean"],
+                    correct: 3
+                },
+                {
+                    question: "In which year did World War II end?",
+                    options: ["1943", "1944", "1945", "1946"],
+                    correct: 2
+                },
+                {
+                    question: "What is the smallest country in the world?",
+                    options: ["Monaco", "Vatican City", "San Marino", "Liechtenstein"],
+                    correct: 1
+                },
+                {
+                    question: "Which element has the chemical symbol 'Au'?",
+                    options: ["Silver", "Gold", "Aluminum", "Copper"],
+                    correct: 1
+                },
+                {
+                    question: "How many continents are there?",
+                    options: ["5", "6", "7", "8"],
+                    correct: 2
+                },
+                {
+                    question: "What is the longest river in the world?",
+                    options: ["Amazon", "Nile", "Yangtze", "Mississippi"],
+                    correct: 1
+                },
+                {
+                    question: "Who wrote 'Romeo and Juliet'?",
+                    options: ["Charles Dickens", "Jane Austen", "William Shakespeare", "Mark Twain"],
+                    correct: 2
+                }
+            ],
+            science: [
+                {
+                    question: "What is the speed of light?",
+                    options: ["300,000 km/s", "150,000 km/s", "450,000 km/s", "600,000 km/s"],
+                    correct: 0
+                },
+                {
+                    question: "What is the powerhouse of the cell?",
+                    options: ["Nucleus", "Ribosome", "Mitochondria", "Chloroplast"],
+                    correct: 2
+                },
+                {
+                    question: "What is H2O commonly known as?",
+                    options: ["Carbon Dioxide", "Oxygen", "Water", "Hydrogen Peroxide"],
+                    correct: 2
+                },
+                {
+                    question: "Which scientist developed the theory of relativity?",
+                    options: ["Isaac Newton", "Albert Einstein", "Stephen Hawking", "Niels Bohr"],
+                    correct: 1
+                },
+                {
+                    question: "What is the most abundant gas in Earth's atmosphere?",
+                    options: ["Oxygen", "Carbon Dioxide", "Nitrogen", "Hydrogen"],
+                    correct: 2
+                },
+                {
+                    question: "How many bones are in the human body?",
+                    options: ["186", "206", "226", "246"],
+                    correct: 1
+                },
+                {
+                    question: "What is the smallest unit of life?",
+                    options: ["Atom", "Molecule", "Cell", "Organ"],
+                    correct: 2
+                },
+                {
+                    question: "What force keeps planets in orbit around the sun?",
+                    options: ["Magnetism", "Gravity", "Friction", "Inertia"],
+                    correct: 1
+                },
+                {
+                    question: "What is the chemical symbol for gold?",
+                    options: ["Go", "Gd", "Au", "Ag"],
+                    correct: 2
+                },
+                {
+                    question: "At what temperature does water boil at sea level?",
+                    options: ["90°C", "100°C", "110°C", "120°C"],
+                    correct: 1
+                }
+            ]
+        };
+
+        let currentQuestions = [];
+        let currentQuestion = 0;
+        let score = 0;
+        let timer;
+        let timeLeft = 30;
+        let selectedAnswer = null;
+        let totalTime = 0;
+        let correctCount = 0;
+        let incorrectCount = 0;
+
+        function startQuiz() {
+            const category = document.getElementById('category').value;
+            currentQuestions = [...quizData[category]];
+            currentQuestion = 0;
+            score = 0;
+            correctCount = 0;
+            incorrectCount = 0;
+            totalTime = 0;
+
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('hidden');
+            
+            loadQuestion();
+            startTimer();
+        }
+
+        function loadQuestion() {
+            const q = currentQuestions[currentQuestion];
+            selectedAnswer = null;
+            
+            document.getElementById('question').textContent = q.question;
+            document.getElementById('questionNumber').textContent = `${currentQuestion + 1}/${currentQuestions.length}`;
+            document.getElementById('score').textContent = score;
+            
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            
+            q.options.forEach((option, index) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.textContent = option;
+                div.onclick = () => selectAnswer(index);
+                optionsDiv.appendChild(div);
+            });
+
+            document.getElementById('nextBtn').disabled = true;
+            updateProgress();
+            resetTimer();
+        }
+
+        function selectAnswer(index) {
+            if (selectedAnswer !== null) return;
+            
+            selectedAnswer = index;
+            const options = document.querySelectorAll('.option');
+            const correct = currentQuestions[currentQuestion].correct;
+            
+            options.forEach((opt, i) => {
+                opt.classList.add('disabled');
+                if (i === correct) {
+                    opt.classList.add('correct');
+                }
+                if (i === index && i !== correct) {
+                    opt.classList.add('incorrect');
+                }
+            });
+
+            if (index === correct) {
+                score += 10;
+                correctCount++;
+                document.getElementById('score').textContent = score;
+            } else {
+                incorrectCount++;
+            }
+
+            clearInterval(timer);
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            
+            if (currentQuestion < currentQuestions.length) {
+                loadQuestion();
+                startTimer();
+            } else {
+                showResults();
+            }
+        }
+
+        function startTimer() {
+            timeLeft = 30;
+            document.getElementById('timer').textContent = timeLeft;
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                totalTime++;
+                document.getElementById('timer').textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    if (selectedAnswer === null) {
+                        incorrectCount++;
+                        nextQuestion();
+                    }
+                }
+            }, 1000);
+        }
+
+        function resetTimer() {
+            clearInterval(timer);
+            timeLeft = 30;
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / currentQuestions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function showResults() {
+            clearInterval(timer);
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+            
+            const percentage = Math.round((score / (currentQuestions.length * 10)) * 100);
+            document.getElementById('finalScore').textContent = percentage + '%';
+            document.getElementById('totalQuestions').textContent = currentQuestions.length;
+            document.getElementById('correctAnswers').textContent = correctCount;
+            document.getElementById('incorrectAnswers').textContent = incorrectCount;
+            document.getElementById('accuracy').textContent = percentage + '%';
+            
+            const minutes = Math.floor(totalTime / 60);
+            const seconds = totalTime % 60;
+            document.getElementById('timeTaken').textContent = `${minutes}m ${seconds}s`;
+        }
+
+        function restartQuiz() {
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
